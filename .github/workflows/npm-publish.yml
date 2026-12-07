@@ -1,8 +1,10 @@
 # Releases with release-please and stages the package on npm.
 #
 # - release-please keeps a release PR open; merging it creates the tag and the GitHub Release.
+#   Publishing is in the same workflow: a release created with GITHUB_TOKEN does not trigger
+#   other workflows, so a separate `on: release` workflow would never run.
 # - Auth: npm Trusted Publishing (OIDC), no npm token. The trusted publisher on npmjs.com must
-#   point to this repository and this workflow file (`release-please.yml`) and allow only
+#   point to this repository and this workflow file (`npm-publish.yml`) and allow only
 #   `npm stage publish`.
 # - Staged publishing: the package is not installable until a package owner approves it with 2FA
 #   (npmjs.com → package → Staged Packages, or `npm stage approve <stage-id>`).
@@ -11,9 +13,9 @@
 # Third-party code (yarn install, tests, build) runs only in the `build` job, which has no
 # id-token; the `stage` job only stages the tarball built there.
 #
-# Manual run (Actions → release-please → Run workflow, tag `vX.Y.Z`) builds and stages an
-# existing release again, e.g. when staging failed and the build artifact has expired.
-name: release-please
+# Manual run (Actions → Release and publish to npm → Run workflow, tag `vX.Y.Z`) builds and
+# stages an existing release again, e.g. when staging failed and the build artifact has expired.
+name: Release and publish to npm
 
 on:
   push:
@@ -30,7 +32,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-please
+  group: npm-publish
   cancel-in-progress: false
 
 jobs:

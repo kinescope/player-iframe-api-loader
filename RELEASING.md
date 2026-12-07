@@ -1,7 +1,7 @@
 # Releasing
 
 Releases are made by [release-please](https://github.com/googleapis/release-please) and
-staged on npm by GitHub Actions (`.github/workflows/release-please.yml`). A staged package
+staged on npm by GitHub Actions (`.github/workflows/npm-publish.yml`). A staged package
 becomes installable after a package owner approves it with 2FA
 ([staged publishing](https://docs.npmjs.com/staged-publishing)).
 Nobody publishes from a local machine.
@@ -12,7 +12,7 @@ Nobody publishes from a local machine.
   Settings → Trusted Publisher → GitHub Actions:
   - organization: `kinescope`
   - repository: `player-iframe-api-loader`
-  - workflow filename: `release-please.yml`
+  - workflow filename: `npm-publish.yml`
   - allowed actions: leave only `npm stage publish` (always on). Do **not** enable
     `npm publish` or `npm dist-tag`: the workflow only stages, the tag is set when staging.
 
@@ -54,7 +54,7 @@ Nobody publishes from a local machine.
 Nothing is published until a staged package is approved.
 
 - The cause is outside the repository (e.g. Trusted Publisher settings): fix it, then run
-  the workflow manually for the existing release: Actions → **release-please** →
+  the workflow manually for the existing release: Actions → **Release and publish to npm** →
   **Run workflow** → tag `vX.Y.Z` → **Run workflow**. It builds the package from the tag
   and stages it again; approve it as usual.
 
