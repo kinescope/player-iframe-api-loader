@@ -10,12 +10,21 @@
 #
 # Third-party code (yarn install, tests, build) runs only in the `build` job, which has no
 # id-token; the `stage` job only stages the tarball built there.
+#
+# Manual run (Actions → release-please → Run workflow, tag `vX.Y.Z`) builds and stages an
+# existing release again, e.g. when staging failed and the build artifact has expired.
 name: release-please
 
 on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build and stage again, e.g. v0.10.0
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -26,6 +35,7 @@ concurrency:
 
 jobs:
   release:
+    if: ${{ github.event_name == 'push' }}
     permissions:
       contents: write
       pull-requests: write
@@ -42,15 +52,20 @@ jobs:
 
   build:
     needs: release
-    if: ${{ needs.release.outputs.release_created == 'true' }}
+    # `release` is skipped in a manual run, so the job must not depend on its success.
+    if: >-
+      ${{ !cancelled() && (github.event_name == 'workflow_dispatch' ||
+      needs.release.outputs.release_created == 'true') }}
     runs-on: ubuntu-latest
+    env:
+      TAG_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || needs.release.outputs.tag_name }}
     outputs:
       dist-tag: ${{ steps.version.outputs.dist-tag }}
       tarball: ${{ steps.pack.outputs.tarball }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.release.outputs.tag_name }}
+          ref: refs/tags/${{ env.TAG_NAME }}
           persist-credentials: false
 
       - uses: actions/setup-node@v7
@@ -60,8 +75,6 @@ jobs:
 
       - name: Check tag and version
         id: version
-        env:
-          TAG_NAME: ${{ needs.release.outputs.tag_name }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
           if [ "$TAG_NAME" != "v$VERSION" ]; then
@@ -101,6 +114,8 @@ jobs:
 
   stage:
     needs: build
+    # A skipped `release` (manual run) would skip this job too without an explicit condition.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

@@ -53,9 +53,15 @@ Nobody publishes from a local machine.
 
 Nothing is published until a staged package is approved.
 
-- The cause is outside the repository (e.g. Trusted Publisher settings): fix it and
-  re-run the failed jobs of the workflow run. A staged but rejected package can be staged
-  again the same way.
+- The cause is outside the repository (e.g. Trusted Publisher settings): fix it, then run
+  the workflow manually for the existing release: Actions → **release-please** →
+  **Run workflow** → tag `vX.Y.Z` → **Run workflow**. It builds the package from the tag
+  and stages it again; approve it as usual.
+
+  Do not re-run the failed run: its `release` job no longer reports a new release, so
+  nothing is built, and the built package is kept only for 7 days.
+
+- A staged but rejected package can be staged again the same way.
 - The fix needs a new commit: delete the GitHub Release and its tag, fix in `main`, and
   let release-please create the release again. The same version can be reused only if it
   has not reached npm: a version published to npm can never be published again, even after
