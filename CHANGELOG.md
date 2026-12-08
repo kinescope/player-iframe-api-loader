@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.11.0](https://github.com/kinescope/player-iframe-api-loader/compare/v0.10.0...v0.11.0) (2026-12-08)
+
+
+### Features
+
+* **types:** add Google Analytics and Yandex Metrics options to player settings ([24577c1](https://github.com/kinescope/player-iframe-api-loader/commit/24577c12cbb5b678ea4b588c7cdeda9be287d9e5))
+* **types:** add Google Analytics and Yandex Metrics options to player settings ([e0fcf88](https://github.com/kinescope/player-iframe-api-loader/commit/e0fcf88be789a66d293f65cb2b414210c685f380))
+
+
+### Miscellaneous Chores
+
+* update npm publishing workflow ([8f5687f](https://github.com/kinescope/player-iframe-api-loader/commit/8f5687f6be76f5463dbb9741fce9d5151ce20f31))
+* update npm publishing workflow ([37eb258](https://github.com/kinescope/player-iframe-api-loader/commit/37eb258c79205df0f2fbcdd7d3ff9e3641f77d80))
+
+
+### Continuous Integration
+
+* allow staging an existing release again with a manual run ([b1124e6](https://github.com/kinescope/player-iframe-api-loader/commit/b1124e63e06009e7d19739462b6deefdafe57736))
+* allow staging an existing release again with a manual run ([cde3a59](https://github.com/kinescope/player-iframe-api-loader/commit/cde3a59c07e0c6566e293f7569fb24b7883e0160))
+
 ## [0.10.0](https://github.com/kinescope/player-iframe-api-loader/compare/v0.9.0...v0.10.0) (2026-11-25)
 
 
