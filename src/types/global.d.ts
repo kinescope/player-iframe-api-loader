@@ -254,6 +254,38 @@ declare namespace Kinescope {
       displayTimeout?: number | { visible: number; hidden: number };
     }
 
+    /**
+     * Отправка событий плеера в Google Analytics или Яндекс Метрику.
+     * Если плеер встроен через iframe, события уходят на страницу с iframe. На этой странице
+     * должен быть подключен скрипт плеера для этой системы метрик.
+     */
+    interface ExtMetricsOptions {
+      /** События для отправки. По умолчанию все: `['play', 'ended']`. */
+      events?: ('play' | 'ended')[];
+      /**
+       * Срабатывание для отправки событий. Точка отправляется, когда до нее дошло воспроизведение,
+       * один раз на видео. Перемотка и продолжение с сохраненной позиции точки не отправляют.
+       */
+      trigger?: {
+        /** Процент текущего времени, например: `[10, 25, 50, 75, 95]`. */
+        percentages?: number[];
+        /** Точки времени (сек.), например: `[60, 120, 300, 600]`. */
+        timePoints?: number[];
+      };
+    }
+
+    interface GoogleAnalyticsOptions extends ExtMetricsOptions {
+      /** Идентификатор потока данных GA4, например `G-XXXXXXXXXX`. */
+      measurementId?: string;
+      /** @deprecated Используйте `trigger`. */
+      progress?: ExtMetricsOptions['trigger'];
+    }
+
+    interface YandexMetricsOptions extends ExtMetricsOptions {
+      /** Номер счетчика. */
+      counterId: string | number;
+    }
+
     export interface CreateOptions {
       /** Url видео */
       url: string | URL;
@@ -473,6 +505,17 @@ declare namespace Kinescope {
       settings?: {
         /** Какой-либо пользовательский идентификатор. Используется для отправки метрик. */
         externalId?: string;
+        /**
+         * @experimental Отправка событий в Google Analytics 4.
+         * - `true` - включить;
+         * - `string` - идентификатор потока данных (`measurementId`).
+         */
+        googleAnalytics?: boolean | string | GoogleAnalyticsOptions;
+        /**
+         * @experimental Отправка событий в Яндекс Метрику.
+         * Строка или число - номер счетчика (`counterId`).
+         */
+        yandexMetrics?: string | number | YandexMetricsOptions;
         /**
          * @experimental Вместо встроенного действия кнопки отправлять событие
          * (`FullscreenActionPerformed`, `NextActionPerformed` и т.д.).

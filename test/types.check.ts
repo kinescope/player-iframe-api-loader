@@ -46,6 +46,30 @@ export const options: CreateOptions = {
   ],
 };
 
+export const metrics: CreateOptions[] = [
+  {
+    url: 'https://kinescope.io/embed/123',
+    settings: { googleAnalytics: true, yandexMetrics: 12345 },
+  },
+  {
+    url: 'https://kinescope.io/embed/123',
+    settings: {
+      googleAnalytics: { measurementId: 'G-XXXXXXXXXX', trigger: { percentages: [25, 50] } },
+      yandexMetrics: { counterId: '12345', events: ['play'], trigger: { timePoints: [60] } },
+    },
+  },
+  {
+    url: 'https://kinescope.io/embed/123',
+    // @ts-expect-error Only `play` and `ended` are sent.
+    settings: { googleAnalytics: { events: ['pause'] } },
+  },
+  {
+    url: 'https://kinescope.io/embed/123',
+    // @ts-expect-error `counterId` is required.
+    settings: { yandexMetrics: { events: ['play'] } },
+  },
+];
+
 export const misspelledTextScale: CreateOptions = {
   url: 'https://kinescope.io/embed/123',
   // The old key with a Cyrillic "с" is gone.
